@@ -1,0 +1,2949 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="藏笺" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#F7F6F3" id="themeColorMeta" />
+  <title>藏笺 | FOLIO</title>
+  <style>
+    :root {
+      --bg: #F7F6F3;
+      --surface: #FFFFFF;
+      --surface-soft: #F0EFEA;
+      --text: #1A1A1A;
+      --text-muted: #76746E;
+      --text-faint: #A3A098;
+      --border: #E5E3DD;
+      --border-strong: #CECBC2;
+      --accent: #1A1A1A;
+      --accent-text: #F7F6F3;
+      --danger: #B33A3A;
+      --radius: 10px;
+      --radius-sm: 7px;
+      --card-min-w: 152px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-serif: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0F0F0E;
+      --surface: #181817;
+      --surface-soft: #222220;
+      --text: #ECEBE6;
+      --text-muted: #93918A;
+      --text-faint: #63615B;
+      --border: #2A2A27;
+      --border-strong: #3E3E3A;
+      --accent: #ECEBE6;
+      --accent-text: #0F0F0E;
+      --danger: #DF6666;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Native smooth vertical scrolling on iOS Safari & WKWebView */
+    html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background-color: var(--bg);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      overscroll-behavior-y: none;
+    }
+
+    /* Lock background scroll cleanly when modal is open */
+    body.modal-open {
+      overflow: hidden;
+      position: fixed;
+      left: 0;
+      right: 0;
+      width: 100%;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* App Shell - Fullscreen Edge-to-Edge with iOS Safe Area */
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding-bottom: 36px;
+      display: flex;
+      flex-direction: column;
+      overflow-x: clip;
+    }
+
+    .container {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 0 clamp(14px, 3vw, 32px);
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .site-header {
+      padding: 16px 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .header-row-1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .brand-cn {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+    }
+
+    .brand-sep {
+      width: 1px;
+      height: 13px;
+      background: var(--border-strong);
+      align-self: center;
+    }
+
+    .brand-en {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .brand-count {
+      font-size: 11px;
+      color: var(--text-faint);
+      margin-left: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header-utils {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-soft);
+    }
+
+    /* Search */
+    .search-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-faint);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 36px 0 36px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--border-strong);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      color: var(--text-faint);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.show {
+      display: inline-flex;
+    }
+
+    /* Toolbar Row 3: Filter left, Import/Export/New right */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--surface-soft);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.88;
+      background: var(--accent);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: var(--border);
+    }
+
+    .btn-danger:hover {
+      border-color: var(--danger);
+      background: rgba(179, 58, 58, 0.06);
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    /* Active Filters Bar */
+    .active-filters {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-bottom: 4px;
+    }
+
+    .active-filters.show {
+      display: flex;
+    }
+
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 12px;
+    }
+
+    .filter-pill button {
+      color: inherit;
+      font-size: 13px;
+      line-height: 1;
+      opacity: 0.8;
+    }
+
+    .filter-reset-btn {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 3px 6px;
+      text-decoration: underline;
+    }
+
+    /* Divider */
+    .hairline {
+      height: 1px;
+      background: var(--border);
+      width: 100%;
+    }
+
+    /* Card Grid */
+    .cards-grid {
+      padding: 18px 0 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min-w), 100%), 1fr));
+      gap: clamp(12px, 2vw, 22px);
+      width: 100%;
+    }
+
+    .card-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card-item:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .card-cover-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: var(--surface-soft);
+      overflow: hidden;
+    }
+
+    .card-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .card-item:hover .card-cover {
+      transform: scale(1.03);
+    }
+
+    .card-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 32px;
+      color: var(--text-faint);
+    }
+
+    .card-quick-export {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(24, 24, 23, 0.62);
+      color: #fff;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.18s;
+    }
+
+    .card-item:hover .card-quick-export,
+    .card-item:focus-within .card-quick-export {
+      opacity: 1;
+    }
+
+    @media (hover: none) {
+      .card-quick-export {
+        opacity: 0.9;
+      }
+    }
+
+    .card-meta {
+      padding: 10px 11px 11px;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-author {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .grid-compact .card-meta {
+      padding: 7px 8px 8px;
+    }
+    .grid-compact .card-title {
+      font-size: 12px;
+    }
+    .grid-compact .card-author {
+      font-size: 11px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      flex: 1;
+      padding: 56px 20px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .empty-state.show {
+      display: flex;
+    }
+
+    .empty-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      color: var(--text);
+      letter-spacing: 0.08em;
+    }
+
+    .empty-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 320px;
+    }
+
+    .empty-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: auto;
+      padding: 28px 0 8px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-faint);
+      letter-spacing: 0.06em;
+    }
+
+    /* Detail View */
+    .view-hidden {
+      display: none !important;
+    }
+
+    .detail-header {
+      padding: 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .detail-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 32px;
+      padding: 24px 0 36px;
+      align-items: start;
+      width: 100%;
+    }
+
+    @media (max-width: 820px) {
+      .detail-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding-top: 18px;
+      }
+    }
+
+    .detail-left {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .detail-cover-box {
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+      aspect-ratio: 3 / 4;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .detail-cover-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .detail-cover-hint {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 8px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.58));
+      color: #fff;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .line-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 2px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      outline: none;
+      color: var(--text);
+      border-radius: 0;
+    }
+
+    .line-input:focus {
+      border-bottom-color: var(--text);
+    }
+
+    .url-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Tags Section - Open flat wrapping, NO cramped scroll box */
+    .tag-create-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .tag-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.3;
+      transition: all 0.15s;
+    }
+
+    .tag-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .tag-chip.selected {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .tag-empty-hint {
+      font-size: 12px;
+      color: var(--text-faint);
+      padding: 4px 0;
+    }
+
+    /* Detail Right */
+    .detail-right {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .persona-textarea {
+      width: 100%;
+      height: 180px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      resize: vertical;
+      outline: none;
+      line-height: 1.65;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+
+    .persona-textarea:focus {
+      border-color: var(--border-strong);
+    }
+
+    /* Summary Rows (Worldbook / Greetings) */
+    .summary-section {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border);
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 2px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .summary-title {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .summary-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Chat Logs */
+    .chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      min-width: 0;
+    }
+
+    .chat-item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .chat-item-name {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chat-item-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Fixed Floating Popover / Dropdown Menus */
+    .popover {
+      position: fixed;
+      z-index: 1200;
+      display: none;
+      min-width: 196px;
+      max-width: calc(100vw - 24px);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 6px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+    }
+
+    .popover.open {
+      display: block;
+    }
+
+    .menu-item {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 2px;
+      transition: background 0.12s;
+    }
+
+    .menu-item:hover {
+      background: var(--surface-soft);
+    }
+
+    .menu-item-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .menu-item-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .menu-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 6px;
+    }
+
+    /* Size Popover */
+    .size-popover-inner {
+      padding: 8px 10px 10px;
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .size-presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .size-slider {
+      width: 100%;
+      accent-color: var(--accent);
+      touch-action: pan-x;
+    }
+
+    /* Filter Popover */
+    .filter-popover-inner {
+      padding: 8px;
+      width: min(300px, calc(100vw - 24px));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-mode-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1400;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 14px;
+      background: rgba(15, 15, 14, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      overscroll-behavior: contain;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 640px;
+      max-height: calc(100dvh - 36px);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .modal-box-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      outline: none;
+    }
+
+    .modal-box-input:focus {
+      border-color: var(--border-strong);
+    }
+
+    .modal-textarea {
+      width: 100%;
+      min-height: 90px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      outline: none;
+      resize: vertical;
+      line-height: 1.55;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    .entry-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg);
+    }
+
+    .entry-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* URL Import Preview */
+    .url-preview-box {
+      width: 100%;
+      min-height: 180px;
+      max-height: 300px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 10px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .url-preview-box img {
+      max-width: 100%;
+      max-height: 278px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    /* Chat Reader */
+    .chat-msg {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chat-msg-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chat-msg-text {
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast {
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-size: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hidden file inputs (iOS safe) */
+    .hidden-input {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HOME VIEW -->
+    <div id="homeView" class="container">
+      <header class="site-header">
+        <div class="header-row-1">
+          <div class="brand">
+            <span class="brand-cn">藏笺</span>
+            <span class="brand-sep"></span>
+            <span class="brand-en">FOLIO</span>
+            <span class="brand-count" id="cardCountBadge">0 册</span>
+          </div>
+          <div class="header-utils">
+            <button class="icon-btn" id="sizeBtn" data-action="toggle-size-menu" title="调整卡片大小" aria-label="调整卡片大小">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="7" height="7" rx="1.2"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.2"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.2"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.2"></rect>
+              </svg>
+            </button>
+            <button class="icon-btn" id="themeBtn" data-action="toggle-theme" title="切换主题" aria-label="切换主题">
+              <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="search-wrap">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="检索名称、作者或标签…" autocomplete="off" />
+          <button class="search-clear" id="searchClearBtn" data-action="clear-search" aria-label="清除搜索">×</button>
+        </div>
+
+        <div class="toolbar-row">
+          <button class="btn" id="filterBtn" data-action="toggle-filter-menu">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+            </svg>
+            <span id="filterBtnLabel">筛选</span>
+          </button>
+
+          <div class="toolbar-right">
+            <button class="btn" id="importMenuBtn" data-action="toggle-import-menu">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>导入 ▾</span>
+            </button>
+            <button class="btn" id="exportMenuBtn" data-action="toggle-export-menu">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>导出 ▾</span>
+            </button>
+            <button class="btn btn-primary" data-action="new-card">＋ 新建</button>
+          </div>
+        </div>
+
+        <div id="activeFiltersBar" class="active-filters"></div>
+      </header>
+
+      <div class="hairline"></div>
+
+      <main>
+        <div id="cardsGrid" class="cards-grid"></div>
+        <div id="emptyState" class="empty-state">
+          <div class="empty-title">尚无藏笺</div>
+          <div class="empty-sub">纯本地离线存储 · 兼容 SillyTavern V1 / V2 角色卡 PNG 与 JSON</div>
+          <div class="empty-actions">
+            <button class="btn btn-primary" data-action="import-image">导入图片 / PNG</button>
+            <button class="btn" data-action="open-url-import">链接导入</button>
+            <button class="btn" data-action="import-json">导入 JSON</button>
+            <button class="btn" data-action="new-card">＋ 新建</button>
+          </div>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        纯本地存储 · 离线可用 · 兼容 SillyTavern V1 / V2 · 藏笺 | FOLIO
+      </footer>
+    </div>
+
+    <!-- DETAIL VIEW -->
+    <div id="detailView" class="container view-hidden">
+      <div class="detail-header">
+        <button class="btn" data-action="back-home">← 返回</button>
+        <div class="detail-actions">
+          <button class="btn" id="detailExportBtn" data-action="toggle-detail-export">导出 ▾</button>
+          <button class="btn btn-danger" data-action="delete-card">删除</button>
+          <button class="btn btn-primary" data-action="save-card">保存</button>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <!-- Left Column -->
+        <div class="detail-left">
+          <div class="detail-cover-box" data-action="change-cover">
+            <img id="detailCoverImg" src="" alt="封面" style="display:none;" />
+            <div id="detailCoverPlaceholder" class="card-placeholder" style="height:100%;">笺</div>
+            <div class="detail-cover-hint">点击更换封面图片</div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="detailName">角色名称</label>
+            <input type="text" id="detailName" class="line-input" placeholder="输入名称" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="detailAuthor">作者 / 创作者</label>
+            <input type="text" id="detailAuthor" class="line-input" placeholder="未署名" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="detailSourceUrl">作品链接</label>
+            <div class="url-row">
+              <input type="url" id="detailSourceUrl" class="line-input" placeholder="https://..." />
+              <button class="btn btn-sm" data-action="open-source-url">打开</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">标签（新建或点选全部已有标签）</span>
+            <div class="tag-create-row">
+              <input type="text" id="detailNewTagInput" class="line-input" placeholder="输入新标签，回车或点新建…" />
+              <button class="btn btn-sm" data-action="add-detail-tag">＋ 新建</button>
+            </div>
+            <div id="detailTagPool" class="tag-pool"></div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="detail-right">
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="detailPersona">人设（上下滑动浏览）</label>
+              <button class="btn btn-sm" data-action="copy-persona">复制人设</button>
+            </div>
+            <textarea id="detailPersona" class="persona-textarea" placeholder="角色人设、描述、性格或背景设定…"></textarea>
+          </div>
+
+          <div class="summary-section">
+            <div class="summary-row">
+              <div class="summary-info">
+                <span class="summary-title">世界书 / 故事书</span>
+                <span class="summary-count" id="detailBookCount">0 条</span>
+              </div>
+              <button class="btn btn-sm" data-action="open-book-modal">管理 / 查看</button>
+            </div>
+
+            <div class="summary-row">
+              <div class="summary-info">
+                <span class="summary-title">开场白</span>
+                <span class="summary-count" id="detailGreetingCount">0 条</span>
+              </div>
+              <button class="btn btn-sm" data-action="open-greeting-modal">管理 / 查看</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span class="summary-title">聊天记录</span>
+              <button class="btn btn-sm" data-action="import-chat-log">＋ 导入聊天记录</button>
+            </div>
+            <div id="detailChatList" class="chat-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Inputs -->
+  <input type="file" id="imageFileInput" class="hidden-input" accept="image/*" multiple />
+  <input type="file" id="coverFileInput" class="hidden-input" accept="image/*" />
+  <input type="file" id="jsonFileInput" class="hidden-input" accept=".json,application/json" multiple />
+  <input type="file" id="chatFileInput" class="hidden-input" accept=".jsonl,.json,.txt,text/plain,application/json" multiple />
+
+  <!-- Popovers -->
+  <div id="importPopover" class="popover">
+    <button class="menu-item" data-action="import-image">
+      <span class="menu-item-title">导入图片 / PNG</span>
+      <span class="menu-item-desc">解析酒馆 PNG 角色卡或普通立绘</span>
+    </button>
+    <button class="menu-item" data-action="open-url-import">
+      <span class="menu-item-title">通过图片链接导入</span>
+      <span class="menu-item-desc">加载预览确认内容后再导入</span>
+    </button>
+    <button class="menu-item" data-action="import-json">
+      <span class="menu-item-title">导入 JSON</span>
+      <span class="menu-item-desc">兼容 V1 / V2 单卡或全量备份</span>
+    </button>
+  </div>
+
+  <div id="exportPopover" class="popover">
+    <button class="menu-item" data-action="export-backup-all">
+      <span class="menu-item-title">备份全部 (JSON)</span>
+      <span class="menu-item-desc">导出全部藏笺与聊天记录</span>
+    </button>
+  </div>
+
+  <div id="detailExportPopover" class="popover">
+    <button class="menu-item" data-action="export-current-png">
+      <span class="menu-item-title">导出为 PNG 角色卡</span>
+      <span class="menu-item-desc">内嵌 SillyTavern V2 元数据</span>
+    </button>
+    <button class="menu-item" data-action="export-current-json">
+      <span class="menu-item-title">导出为 JSON (V2)</span>
+      <span class="menu-item-desc">标准酒馆角色卡格式</span>
+    </button>
+  </div>
+
+  <div id="cardExportPopover" class="popover">
+    <button class="menu-item" data-action="export-target-png">
+      <span class="menu-item-title">导出为 PNG 角色卡</span>
+    </button>
+    <button class="menu-item" data-action="export-target-json">
+      <span class="menu-item-title">导出为 JSON (V2)</span>
+    </button>
+  </div>
+
+  <div id="sizePopover" class="popover">
+    <div class="size-popover-inner">
+      <div class="field-label-row">
+        <span class="field-label">主页卡片尺寸</span>
+        <span class="field-label" id="sizeValueLabel">152px</span>
+      </div>
+      <div class="size-presets">
+        <button class="btn btn-sm" style="justify-content:center;" data-action="set-size-preset" data-size="112">小</button>
+        <button class="btn btn-sm" style="justify-content:center;" data-action="set-size-preset" data-size="152">中</button>
+        <button class="btn btn-sm" style="justify-content:center;" data-action="set-size-preset" data-size="220">大</button>
+      </div>
+      <input type="range" id="sizeSlider" class="size-slider" min="100" max="300" step="4" value="152" />
+    </div>
+  </div>
+
+  <div id="filterPopover" class="popover">
+    <div class="filter-popover-inner">
+      <div class="field-label-row">
+        <span class="field-label">按标签筛选</span>
+        <button class="filter-reset-btn" data-action="reset-filters">重置</button>
+      </div>
+      <div class="filter-mode-row">
+        <button class="tag-chip" id="filterModeAny" data-action="set-filter-mode" data-mode="any">匹配任一</button>
+        <button class="tag-chip" id="filterModeAll" data-action="set-filter-mode" data-mode="all">同时匹配</button>
+        <button class="tag-chip" id="filterUntaggedBtn" data-action="toggle-untagged">无标签</button>
+      </div>
+      <div class="menu-divider" style="margin:2px 0;"></div>
+      <div id="filterTagsWrap" class="filter-tags-wrap"></div>
+    </div>
+  </div>
+
+  <!-- URL Import Modal -->
+  <div id="urlImportModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span class="modal-title">通过图片链接导入</span>
+        <button class="icon-btn" data-action="close-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="url-row">
+          <input type="url" id="urlImportInput" class="modal-box-input" placeholder="粘贴图片 URL（https://...）" />
+          <button class="btn" data-action="preview-url-image">加载预览</button>
+        </div>
+        <div id="urlPreviewBox" class="url-preview-box">输入图片链接后点击「加载预览」</div>
+        <div id="urlPreviewInfo" class="field-label"></div>
+        <div class="field-group">
+          <label class="field-label" for="urlCardName">角色名称</label>
+          <input type="text" id="urlCardName" class="modal-box-input" placeholder="导入后的角色名称" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="urlCardAuthor">作者</label>
+          <input type="text" id="urlCardAuthor" class="modal-box-input" placeholder="可选" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="urlCardSource">作品链接</label>
+          <input type="url" id="urlCardSource" class="modal-box-input" placeholder="可选" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-action="close-modal">取消</button>
+        <button class="btn btn-primary" data-action="confirm-url-import">确认导入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Book Modal -->
+  <div id="bookModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span class="modal-title">世界书 / 故事书</span>
+        <button class="icon-btn" data-action="close-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="bookEntriesWrap" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <button class="btn" data-action="add-book-entry" style="align-self:flex-start;">＋ 新增条目</button>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-action="close-modal">关闭</button>
+        <button class="btn btn-primary" data-action="save-book-modal">应用更改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Greeting Modal -->
+  <div id="greetingModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span class="modal-title">开场白管理</span>
+        <button class="icon-btn" data-action="close-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="greetingEntriesWrap" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <button class="btn" data-action="add-greeting-entry" style="align-self:flex-start;">＋ 新增开场白</button>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-action="close-modal">关闭</button>
+        <button class="btn btn-primary" data-action="save-greeting-modal">应用更改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Reader Modal -->
+  <div id="chatReaderModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span class="modal-title" id="chatReaderTitle">聊天记录</span>
+        <button class="icon-btn" data-action="close-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="chatSearchInput" class="modal-box-input" placeholder="在当前聊天记录中搜索…" />
+        <div id="chatMessagesWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-action="export-active-chat">导出原文件</button>
+        <button class="btn btn-primary" data-action="close-modal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var DB_NAME = 'FolioTavernDB';
+      var DB_VERSION = 1;
+      var STORE_CARDS = 'cards';
+      var LS_CARDS_KEY = 'folio_cards_fallback_v1';
+      var LS_THEME_KEY = 'folio_theme_v1';
+      var LS_SIZE_KEY = 'folio_card_size_v1';
+
+      var state = {
+        cards: [],
+        currentId: null,
+        exportTargetId: null,
+        search: '',
+        filterTags: [],
+        filterMode: 'any',
+        filterUntagged: false,
+        cardSize: 152,
+        draftBook: [],
+        draftGreetings: [],
+        urlPreviewData: null,
+        activeChat: null,
+        homeScrollY: 0,
+        modalScrollY: 0,
+        db: null
+      };
+
+      function genId() {
+        return 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function toast(msg) {
+        var box = document.getElementById('toastContainer');
+        if (!box) return;
+        var el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        box.appendChild(el);
+        requestAnimationFrame(function () {
+          el.classList.add('show');
+        });
+        setTimeout(function () {
+          el.classList.remove('show');
+          setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 220);
+        }, 2000);
+      }
+
+      function safeGetLS(k) {
+        try { return localStorage.getItem(k); } catch (e) { return null; }
+      }
+      function safeSetLS(k, v) {
+        try { localStorage.setItem(k, v); } catch (e) {}
+      }
+
+      /* ===== Body Scroll Lock for Modals (iOS Safe) ===== */
+      function lockBodyScroll() {
+        if (document.body.classList.contains('modal-open')) return;
+        state.modalScrollY = window.scrollY || window.pageYOffset || 0;
+        document.body.style.top = (-state.modalScrollY) + 'px';
+        document.body.classList.add('modal-open');
+      }
+
+      function unlockBodyScroll() {
+        if (!document.body.classList.contains('modal-open')) return;
+        document.body.classList.remove('modal-open');
+        document.body.style.top = '';
+        window.scrollTo(0, state.modalScrollY);
+      }
+
+      /* ===== Theme & Size ===== */
+      function applyTheme(theme) {
+        var t = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+        var meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', t === 'dark' ? '#0F0F0E' : '#F7F6F3');
+        var icon = document.getElementById('themeIcon');
+        if (icon) {
+          icon.innerHTML = t === 'dark'
+            ? '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>'
+            : '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>';
+        }
+        safeSetLS(LS_THEME_KEY, t);
+      }
+
+      function applyCardSize(px) {
+        var val = Math.max(100, Math.min(300, Number(px) || 152));
+        state.cardSize = val;
+        document.documentElement.style.setProperty('--card-min-w', val + 'px');
+        var grid = document.getElementById('cardsGrid');
+        if (grid) {
+          if (val <= 124) grid.classList.add('grid-compact');
+          else grid.classList.remove('grid-compact');
+        }
+        var slider = document.getElementById('sizeSlider');
+        if (slider) slider.value = String(val);
+        var label = document.getElementById('sizeValueLabel');
+        if (label) label.textContent = val + 'px';
+        safeSetLS(LS_SIZE_KEY, String(val));
+      }
+
+      /* ===== IndexedDB with localStorage Fallback ===== */
+      function initDB() {
+        return new Promise(function (resolve) {
+          if (!window.indexedDB) {
+            resolve(loadFallback());
+            return;
+          }
+          try {
+            var req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = function (e) {
+              var db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_CARDS)) {
+                db.createObjectStore(STORE_CARDS, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = function (e) {
+              state.db = e.target.result;
+              var tx = state.db.transaction(STORE_CARDS, 'readonly');
+              var store = tx.objectStore(STORE_CARDS);
+              var getAll = store.getAll();
+              getAll.onsuccess = function () {
+                var rows = Array.isArray(getAll.result) ? getAll.result : [];
+                rows.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+                state.cards = rows;
+                resolve(rows);
+              };
+              getAll.onerror = function () { resolve(loadFallback()); };
+            };
+            req.onerror = function () { resolve(loadFallback()); };
+          } catch (err) {
+            resolve(loadFallback());
+          }
+        });
+      }
+
+      function loadFallback() {
+        try {
+          var raw = safeGetLS(LS_CARDS_KEY);
+          state.cards = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          state.cards = [];
+        }
+        return state.cards;
+      }
+
+      function persistCard(card) {
+        card.updatedAt = Date.now();
+        var idx = state.cards.findIndex(function (c) { return c.id === card.id; });
+        if (idx >= 0) state.cards[idx] = card;
+        else state.cards.unshift(card);
+
+        if (state.db) {
+          try {
+            var tx = state.db.transaction(STORE_CARDS, 'readwrite');
+            tx.objectStore(STORE_CARDS).put(card);
+          } catch (e) {}
+        }
+        try {
+          safeSetLS(LS_CARDS_KEY, JSON.stringify(state.cards));
+        } catch (e) {}
+      }
+
+      function removeCardById(id) {
+        state.cards = state.cards.filter(function (c) { return c.id !== id; });
+        if (state.db) {
+          try {
+            var tx = state.db.transaction(STORE_CARDS, 'readwrite');
+            tx.objectStore(STORE_CARDS).delete(id);
+          } catch (e) {}
+        }
+        try {
+          safeSetLS(LS_CARDS_KEY, JSON.stringify(state.cards));
+        } catch (e) {}
+      }
+
+      /* ===== Base64 & PNG Chunk Utilities ===== */
+      function utf8ToBase64(str) {
+        var bytes = new TextEncoder().encode(str);
+        var bin = '';
+        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function base64ToUtf8(b64) {
+        var bin = atob(b64);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      var crcTable = (function () {
+        var t = new Uint32Array(256);
+        for (var n = 0; n < 256; n++) {
+          var c = n;
+          for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          t[n] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function crc32(bytes) {
+        var c = 0xFFFFFFFF;
+        for (var i = 0; i < bytes.length; i++) {
+          c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+        }
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      function parseCharaFromPngBuffer(buf) {
+        var bytes = new Uint8Array(buf);
+        if (bytes.length < 8 || bytes[0] !== 137 || bytes[1] !== 80 || bytes[2] !== 78 || bytes[3] !== 71) {
+          return null;
+        }
+        var off = 8;
+        while (off + 8 <= bytes.length) {
+          var len = (bytes[off] << 24) | (bytes[off + 1] << 16) | (bytes[off + 2] << 8) | bytes[off + 3];
+          len = len >>> 0;
+          var type = String.fromCharCode(bytes[off + 4], bytes[off + 5], bytes[off + 6], bytes[off + 7]);
+          var dataStart = off + 8;
+          if (type === 'tEXt' && dataStart + len <= bytes.length) {
+            var chunkData = bytes.subarray(dataStart, dataStart + len);
+            var nul = chunkData.indexOf(0);
+            if (nul > 0) {
+              var key = '';
+              for (var i = 0; i < nul; i++) key += String.fromCharCode(chunkData[i]);
+              if (key === 'chara') {
+                var val = '';
+                for (var j = nul + 1; j < chunkData.length; j++) val += String.fromCharCode(chunkData[j]);
+                try {
+                  return JSON.parse(base64ToUtf8(val));
+                } catch (e) {}
+              }
+            }
+          }
+          if (type === 'IEND') break;
+          off = dataStart + len + 4;
+        }
+        return null;
+      }
+
+      function buildCharaPngBlob(dataUrl, card) {
+        return new Promise(function (resolve) {
+          var img = new Image();
+          img.onload = function () {
+            var canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth || 600;
+            canvas.height = img.naturalHeight || 800;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            canvas.toBlob(function (blob) {
+              blob.arrayBuffer().then(function (ab) {
+                resolve(injectCharaChunk(new Uint8Array(ab), buildV2Json(card)));
+              });
+            }, 'image/png');
+          };
+          img.onerror = function () {
+            var canvas = document.createElement('canvas');
+            canvas.width = 600;
+            canvas.height = 800;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#E5E3DD';
+            ctx.fillRect(0, 0, 600, 800);
+            ctx.fillStyle = '#1A1A1A';
+            ctx.font = 'bold 42px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(card.name || '未命名', 300, 410);
+            canvas.toBlob(function (blob) {
+              blob.arrayBuffer().then(function (ab) {
+                resolve(injectCharaChunk(new Uint8Array(ab), buildV2Json(card)));
+              });
+            }, 'image/png');
+          };
+          if (dataUrl) img.src = dataUrl;
+          else img.onerror();
+        });
+      }
+
+      function injectCharaChunk(pngBytes, jsonObj) {
+        var b64 = utf8ToBase64(JSON.stringify(jsonObj));
+        var key = 'chara';
+        var payload = new Uint8Array(key.length + 1 + b64.length);
+        for (var i = 0; i < key.length; i++) payload[i] = key.charCodeAt(i);
+        payload[key.length] = 0;
+        for (var j = 0; j < b64.length; j++) payload[key.length + 1 + j] = b64.charCodeAt(j);
+
+        var typeAndData = new Uint8Array(4 + payload.length);
+        typeAndData[0] = 116; typeAndData[1] = 69; typeAndData[2] = 88; typeAndData[3] = 116;
+        typeAndData.set(payload, 4);
+        var crc = crc32(typeAndData);
+
+        var chunk = new Uint8Array(12 + payload.length);
+        var dv = new DataView(chunk.buffer);
+        dv.setUint32(0, payload.length, false);
+        chunk.set(typeAndData, 4);
+        dv.setUint32(8 + payload.length, crc, false);
+
+        var iendPos = pngBytes.length - 12;
+        if (iendPos < 8) iendPos = pngBytes.length;
+        var out = new Uint8Array(pngBytes.length + chunk.length);
+        out.set(pngBytes.subarray(0, iendPos), 0);
+        out.set(chunk, iendPos);
+        out.set(pngBytes.subarray(iendPos), iendPos + chunk.length);
+        return new Blob([out], { type: 'image/png' });
+      }
+
+      function normalizeCard(raw, imageDataUrl, fallbackName) {
+        var d = (raw && raw.spec === 'chara_card_v2' && raw.data) ? raw.data : (raw || {});
+        var greetings = [];
+        if (d.first_mes) greetings.push(String(d.first_mes));
+        if (Array.isArray(d.alternate_greetings)) {
+          d.alternate_greetings.forEach(function (g) {
+            if (typeof g === 'string' && g.trim()) greetings.push(g);
+          });
+        }
+        var bookEntries = [];
+        if (d.character_book && Array.isArray(d.character_book.entries)) {
+          bookEntries = d.character_book.entries.map(function (e) {
+            return {
+              keys: Array.isArray(e.keys) ? e.keys.join(', ') : String(e.keys || ''),
+              content: String(e.content || ''),
+              comment: String(e.comment || ''),
+              enabled: e.enabled !== false
+            };
+          });
+        }
+        var tags = Array.isArray(d.tags) ? d.tags.map(String).filter(Boolean) : [];
+        return {
+          id: genId(),
+          name: String(d.name || fallbackName || '未命名'),
+          author: String(d.creator || d.author || ''),
+          sourceUrl: String((d.extensions && d.extensions.source_url) || d.source_url || ''),
+          tags: Array.from(new Set(tags)),
+          persona: String(d.description || d.persona || ''),
+          greetings: greetings,
+          bookEntries: bookEntries,
+          chats: Array.isArray(d.chats) ? d.chats : [],
+          image: imageDataUrl || d.image || '',
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+      }
+
+      function buildV2Json(card) {
+        var firstMes = (card.greetings && card.greetings[0]) || '';
+        var alt = (card.greetings || []).slice(1);
+        var entries = (card.bookEntries || []).map(function (e, idx) {
+          return {
+            id: idx,
+            keys: String(e.keys || '').split(/[,，]/).map(function (s) { return s.trim(); }).filter(Boolean),
+            content: e.content || '',
+            comment: e.comment || '',
+            enabled: e.enabled !== false
+          };
+        });
+        return {
+          spec: 'chara_card_v2',
+          spec_version: '2.0',
+          data: {
+            name: card.name || '未命名',
+            creator: card.author || '',
+            description: card.persona || '',
+            personality: '',
+            scenario: '',
+            first_mes: firstMes,
+            alternate_greetings: alt,
+            tags: card.tags || [],
+            character_book: entries.length ? { name: (card.name || '') + ' 世界书', entries: entries } : undefined,
+            extensions: {
+              source_url: card.sourceUrl || ''
+            }
+          }
+        };
+      }
+
+      /* ===== Tag Aggregation ===== */
+      function getAllTagsMap() {
+        var map = {};
+        state.cards.forEach(function (c) {
+          (c.tags || []).forEach(function (t) {
+            map[t] = (map[t] || 0) + 1;
+          });
+        });
+        return map;
+      }
+
+      function getFilteredCards() {
+        var q = state.search.trim().toLowerCase();
+        return state.cards.filter(function (c) {
+          if (q) {
+            var hay = [c.name, c.author, (c.tags || []).join(' ')].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          var tags = c.tags || [];
+          if (state.filterUntagged) {
+            if (tags.length > 0) return false;
+          } else if (state.filterTags.length > 0) {
+            if (state.filterMode === 'all') {
+              var hasAll = state.filterTags.every(function (t) { return tags.indexOf(t) >= 0; });
+              if (!hasAll) return false;
+            } else {
+              var hasAny = state.filterTags.some(function (t) { return tags.indexOf(t) >= 0; });
+              if (!hasAny) return false;
+            }
+          }
+          return true;
+        });
+      }
+
+      /* ===== Render Home ===== */
+      function renderHome() {
+        var grid = document.getElementById('cardsGrid');
+        var empty = document.getElementById('emptyState');
+        var badge = document.getElementById('cardCountBadge');
+        var clearBtn = document.getElementById('searchClearBtn');
+        var filterLabel = document.getElementById('filterBtnLabel');
+
+        if (badge) badge.textContent = state.cards.length + ' 册';
+        if (clearBtn) clearBtn.classList.toggle('show', state.search.length > 0);
+
+        var activeCount = state.filterTags.length + (state.filterUntagged ? 1 : 0);
+        if (filterLabel) filterLabel.textContent = activeCount > 0 ? ('筛选 (' + activeCount + ')') : '筛选';
+
+        renderActiveFiltersBar();
+
+        var list = getFilteredCards();
+        grid.innerHTML = '';
+
+        if (list.length === 0) {
+          empty.classList.add('show');
+          return;
+        }
+        empty.classList.remove('show');
+
+        var frag = document.createDocumentFragment();
+        list.forEach(function (card) {
+          var item = document.createElement('div');
+          item.className = 'card-item';
+          item.setAttribute('data-action', 'open-card');
+          item.setAttribute('data-id', card.id);
+
+          var coverWrap = document.createElement('div');
+          coverWrap.className = 'card-cover-wrap';
+          if (card.image) {
+            var img = document.createElement('img');
+            img.className = 'card-cover';
+            img.src = card.image;
+            img.alt = card.name;
+            img.loading = 'lazy';
+            coverWrap.appendChild(img);
+          } else {
+            var ph = document.createElement('div');
+            ph.className = 'card-placeholder';
+            ph.textContent = (card.name || '笺').slice(0, 1);
+            coverWrap.appendChild(ph);
+          }
+
+          var expBtn = document.createElement('button');
+          expBtn.className = 'card-quick-export';
+          expBtn.setAttribute('data-action', 'toggle-card-export');
+          expBtn.setAttribute('data-id', card.id);
+          expBtn.title = '导出';
+          expBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>';
+          coverWrap.appendChild(expBtn);
+
+          var meta = document.createElement('div');
+          meta.className = 'card-meta';
+          var title = document.createElement('div');
+          title.className = 'card-title';
+          title.textContent = card.name || '未命名';
+          var author = document.createElement('div');
+          author.className = 'card-author';
+          author.textContent = card.author || '未署名';
+          meta.appendChild(title);
+          meta.appendChild(author);
+
+          item.appendChild(coverWrap);
+          item.appendChild(meta);
+          frag.appendChild(item);
+        });
+        grid.appendChild(frag);
+      }
+
+      function renderActiveFiltersBar() {
+        var bar = document.getElementById('activeFiltersBar');
+        if (!bar) return;
+        bar.innerHTML = '';
+        if (!state.filterUntagged && state.filterTags.length === 0) {
+          bar.classList.remove('show');
+          return;
+        }
+        bar.classList.add('show');
+        if (state.filterUntagged) {
+          var p0 = document.createElement('span');
+          p0.className = 'filter-pill';
+          p0.innerHTML = '无标签 <button data-action="toggle-untagged">×</button>';
+          bar.appendChild(p0);
+        }
+        state.filterTags.forEach(function (t) {
+          var p = document.createElement('span');
+          p.className = 'filter-pill';
+          p.textContent = t + ' ';
+          var b = document.createElement('button');
+          b.textContent = '×';
+          b.setAttribute('data-action', 'toggle-filter-tag');
+          b.setAttribute('data-tag', t);
+          p.appendChild(b);
+          bar.appendChild(p);
+        });
+        var rst = document.createElement('button');
+        rst.className = 'filter-reset-btn';
+        rst.setAttribute('data-action', 'reset-filters');
+        rst.textContent = '清除全部';
+        bar.appendChild(rst);
+      }
+
+      function renderFilterPopover() {
+        document.getElementById('filterModeAny').classList.toggle('selected', state.filterMode === 'any' && !state.filterUntagged);
+        document.getElementById('filterModeAll').classList.toggle('selected', state.filterMode === 'all' && !state.filterUntagged);
+        document.getElementById('filterUntaggedBtn').classList.toggle('selected', state.filterUntagged);
+
+        var wrap = document.getElementById('filterTagsWrap');
+        wrap.innerHTML = '';
+        var map = getAllTagsMap();
+        var keys = Object.keys(map).sort(function (a, b) { return a.localeCompare(b, 'zh-CN'); });
+        if (keys.length === 0) {
+          var h = document.createElement('div');
+          h.className = 'tag-empty-hint';
+          h.textContent = '暂无标签，可在角色详情页添加';
+          wrap.appendChild(h);
+          return;
+        }
+        keys.forEach(function (t) {
+          var btn = document.createElement('button');
+          var sel = !state.filterUntagged && state.filterTags.indexOf(t) >= 0;
+          btn.className = 'tag-chip' + (sel ? ' selected' : '');
+          btn.setAttribute('data-action', 'toggle-filter-tag');
+          btn.setAttribute('data-tag', t);
+          btn.textContent = (sel ? '✓ ' : '') + t + ' (' + map[t] + ')';
+          wrap.appendChild(btn);
+        });
+      }
+
+      /* ===== Render Detail ===== */
+      function getCurrentCard() {
+        return state.cards.find(function (c) { return c.id === state.currentId; }) || null;
+      }
+
+      function openDetail(id) {
+        state.homeScrollY = window.scrollY || window.pageYOffset || 0;
+        state.currentId = id;
+        var card = getCurrentCard();
+        if (!card) return;
+        document.getElementById('homeView').classList.add('view-hidden');
+        document.getElementById('detailView').classList.remove('view-hidden');
+
+        document.getElementById('detailName').value = card.name || '';
+        document.getElementById('detailAuthor').value = card.author || '';
+        document.getElementById('detailSourceUrl').value = card.sourceUrl || '';
+        document.getElementById('detailPersona').value = card.persona || '';
+        document.getElementById('detailNewTagInput').value = '';
+
+        var img = document.getElementById('detailCoverImg');
+        var ph = document.getElementById('detailCoverPlaceholder');
+        if (card.image) {
+          img.src = card.image;
+          img.style.display = 'block';
+          ph.style.display = 'none';
+        } else {
+          img.style.display = 'none';
+          ph.style.display = 'flex';
+          ph.textContent = (card.name || '笺').slice(0, 1);
+        }
+
+        renderDetailTags(card);
+        renderDetailCounts(card);
+        renderDetailChats(card);
+        window.scrollTo(0, 0);
+      }
+
+      function renderDetailTags(card) {
+        var pool = document.getElementById('detailTagPool');
+        pool.innerHTML = '';
+        var allSet = new Set();
+        state.cards.forEach(function (c) { (c.tags || []).forEach(function (t) { allSet.add(t); }); });
+        (card.tags || []).forEach(function (t) { allSet.add(t); });
+        var tags = Array.from(allSet).sort(function (a, b) { return a.localeCompare(b, 'zh-CN'); });
+        if (tags.length === 0) {
+          var hint = document.createElement('div');
+          hint.className = 'tag-empty-hint';
+          hint.textContent = '暂无已有标签，在上方输入即可新建';
+          pool.appendChild(hint);
+          return;
+        }
+        tags.forEach(function (t) {
+          var sel = (card.tags || []).indexOf(t) >= 0;
+          var btn = document.createElement('button');
+          btn.className = 'tag-chip' + (sel ? ' selected' : '');
+          btn.setAttribute('data-action', 'toggle-detail-tag');
+          btn.setAttribute('data-tag', t);
+          btn.textContent = (sel ? '✓ ' : '') + t;
+          pool.appendChild(btn);
+        });
+      }
+
+      function renderDetailCounts(card) {
+        document.getElementById('detailBookCount').textContent = ((card.bookEntries || []).length) + ' 条';
+        document.getElementById('detailGreetingCount').textContent = ((card.greetings || []).length) + ' 条';
+      }
+
+      function renderDetailChats(card) {
+        var list = document.getElementById('detailChatList');
+        list.innerHTML = '';
+        var chats = card.chats || [];
+        if (chats.length === 0) {
+          var h = document.createElement('div');
+          h.className = 'tag-empty-hint';
+          h.textContent = '暂无归档聊天记录，支持导入 .jsonl / .json / .txt';
+          list.appendChild(h);
+          return;
+        }
+        chats.forEach(function (ch) {
+          var row = document.createElement('div');
+          row.className = 'chat-item';
+          var info = document.createElement('div');
+          info.className = 'chat-item-info';
+          var name = document.createElement('div');
+          name.className = 'chat-item-name';
+          name.textContent = ch.name || '聊天记录';
+          var meta = document.createElement('div');
+          meta.className = 'chat-item-meta';
+          var kb = ((ch.size || (ch.raw || '').length) / 1024).toFixed(1);
+          var dt = ch.importedAt ? new Date(ch.importedAt).toLocaleDateString('zh-CN') : '';
+          meta.textContent = (ch.messages ? ch.messages.length : 0) + ' 条消息 · ' + kb + ' KB' + (dt ? ' · ' + dt : '');
+          info.appendChild(name);
+          info.appendChild(meta);
+
+          var acts = document.createElement('div');
+          acts.className = 'chat-item-actions';
+          var viewBtn = document.createElement('button');
+          viewBtn.className = 'btn btn-sm';
+          viewBtn.setAttribute('data-action', 'read-chat');
+          viewBtn.setAttribute('data-chat-id', ch.id);
+          viewBtn.textContent = '阅读';
+          var delBtn = document.createElement('button');
+          delBtn.className = 'btn btn-sm btn-danger';
+          delBtn.setAttribute('data-action', 'delete-chat');
+          delBtn.setAttribute('data-chat-id', ch.id);
+          delBtn.textContent = '删';
+          acts.appendChild(viewBtn);
+          acts.appendChild(delBtn);
+
+          row.appendChild(info);
+          row.appendChild(acts);
+          list.appendChild(row);
+        });
+      }
+
+      function saveCurrentCardForm(silent) {
+        var card = getCurrentCard();
+        if (!card) return;
+        card.name = document.getElementById('detailName').value.trim() || '未命名';
+        card.author = document.getElementById('detailAuthor').value.trim();
+        card.sourceUrl = document.getElementById('detailSourceUrl').value.trim();
+        card.persona = document.getElementById('detailPersona').value;
+        persistCard(card);
+        if (!silent) toast('已保存到本地');
+      }
+
+      /* ===== Popover Positioning (Anti-Overflow) ===== */
+      function closeAllPopovers() {
+        var pops = document.querySelectorAll('.popover.open');
+        for (var i = 0; i < pops.length; i++) pops[i].classList.remove('open');
+      }
+
+      function togglePopover(popId, anchorEl, alignRight) {
+        var pop = document.getElementById(popId);
+        if (!pop || !anchorEl) return;
+        var wasOpen = pop.classList.contains('open');
+        closeAllPopovers();
+        if (wasOpen) return;
+
+        pop.classList.add('open');
+        var rect = anchorEl.getBoundingClientRect();
+        var pr = pop.getBoundingClientRect();
+        var vw = window.innerWidth;
+        var vh = window.innerHeight;
+        var pad = 12;
+
+        var left = alignRight ? (rect.right - pr.width) : rect.left;
+        left = Math.max(pad, Math.min(left, vw - pr.width - pad));
+
+        var top = rect.bottom + 6;
+        if (top + pr.height > vh - pad) {
+          top = Math.max(pad, rect.top - pr.height - 6);
+        }
+        pop.style.left = left + 'px';
+        pop.style.top = top + 'px';
+      }
+
+      /* Close popovers if main page scrolls so they don't float away */
+      window.addEventListener('scroll', function () {
+        closeAllPopovers();
+      }, { passive: true });
+
+      /* ===== Modals ===== */
+      function openModal(id) {
+        closeAllPopovers();
+        var m = document.getElementById(id);
+        if (m) {
+          m.classList.add('open');
+          lockBodyScroll();
+        }
+      }
+      function closeAllModals() {
+        var ms = document.querySelectorAll('.modal-backdrop.open');
+        for (var i = 0; i < ms.length; i++) ms[i].classList.remove('open');
+        unlockBodyScroll();
+      }
+
+      function renderBookEntries() {
+        var wrap = document.getElementById('bookEntriesWrap');
+        wrap.innerHTML = '';
+        if (state.draftBook.length === 0) {
+          var h = document.createElement('div');
+          h.className = 'tag-empty-hint';
+          h.textContent = '暂无世界书条目，点击下方新增';
+          wrap.appendChild(h);
+          return;
+        }
+        state.draftBook.forEach(function (e, idx) {
+          var box = document.createElement('div');
+          box.className = 'entry-card';
+          var head = document.createElement('div');
+          head.className = 'entry-card-head';
+          var title = document.createElement('span');
+          title.className = 'field-label';
+          title.textContent = '条目 #' + (idx + 1);
+          var right = document.createElement('div');
+          right.style.display = 'flex';
+          right.style.gap = '6px';
+          var tog = document.createElement('button');
+          tog.className = 'tag-chip' + (e.enabled !== false ? ' selected' : '');
+          tog.textContent = e.enabled !== false ? '启用' : '停用';
+          tog.setAttribute('data-action', 'toggle-book-entry');
+          tog.setAttribute('data-idx', String(idx));
+          var del = document.createElement('button');
+          del.className = 'btn btn-sm btn-danger';
+          del.textContent = '删除';
+          del.setAttribute('data-action', 'del-book-entry');
+          del.setAttribute('data-idx', String(idx));
+          right.appendChild(tog);
+          right.appendChild(del);
+          head.appendChild(title);
+          head.appendChild(right);
+
+          var keys = document.createElement('input');
+          keys.type = 'text';
+          keys.className = 'modal-box-input';
+          keys.placeholder = '触发关键词（逗号分隔）';
+          keys.value = e.keys || '';
+          keys.oninput = function () { state.draftBook[idx].keys = keys.value; };
+
+          var content = document.createElement('textarea');
+          content.className = 'modal-textarea';
+          content.placeholder = '条目内容…';
+          content.value = e.content || '';
+          content.oninput = function () { state.draftBook[idx].content = content.value; };
+
+          box.appendChild(head);
+          box.appendChild(keys);
+          box.appendChild(content);
+          wrap.appendChild(box);
+        });
+      }
+
+      function renderGreetingEntries() {
+        var wrap = document.getElementById('greetingEntriesWrap');
+        wrap.innerHTML = '';
+        if (state.draftGreetings.length === 0) {
+          var h = document.createElement('div');
+          h.className = 'tag-empty-hint';
+          h.textContent = '暂无开场白，点击下方新增';
+          wrap.appendChild(h);
+          return;
+        }
+        state.draftGreetings.forEach(function (g, idx) {
+          var box = document.createElement('div');
+          box.className = 'entry-card';
+          var head = document.createElement('div');
+          head.className = 'entry-card-head';
+          var title = document.createElement('span');
+          title.className = 'field-label';
+          title.textContent = idx === 0 ? '主开场白 #1' : ('备选开场白 #' + (idx + 1));
+          var right = document.createElement('div');
+          right.style.display = 'flex';
+          right.style.gap = '6px';
+          var cp = document.createElement('button');
+          cp.className = 'btn btn-sm';
+          cp.textContent = '复制';
+          cp.setAttribute('data-action', 'copy-greeting-entry');
+          cp.setAttribute('data-idx', String(idx));
+          var del = document.createElement('button');
+          del.className = 'btn btn-sm btn-danger';
+          del.textContent = '删除';
+          del.setAttribute('data-action', 'del-greeting-entry');
+          del.setAttribute('data-idx', String(idx));
+          right.appendChild(cp);
+          right.appendChild(del);
+          head.appendChild(title);
+          head.appendChild(right);
+
+          var ta = document.createElement('textarea');
+          ta.className = 'modal-textarea';
+          ta.value = g || '';
+          ta.placeholder = '输入开场白正文…';
+          ta.oninput = function () { state.draftGreetings[idx] = ta.value; };
+
+          box.appendChild(head);
+          box.appendChild(ta);
+          wrap.appendChild(box);
+        });
+      }
+
+      /* ===== Chat Log Parser ===== */
+      function parseChatFile(text, fileName) {
+        var msgs = [];
+        var trimmed = (text || '').trim();
+        if (fileName.toLowerCase().endsWith('.jsonl') || trimmed.indexOf('\n{') > 0) {
+          trimmed.split(/\r?\n/).forEach(function (line) {
+            line = line.trim();
+            if (!line) return;
+            try {
+              var obj = JSON.parse(line);
+              if (obj.mes !== undefined) {
+                msgs.push({
+                  name: obj.name || (obj.is_user ? '我' : '角色'),
+                  date: obj.send_date || '',
+                  text: String(obj.mes || '')
+                });
+              }
+            } catch (e) {}
+          });
+        } else if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+          try {
+            var data = JSON.parse(trimmed);
+            var arr = Array.isArray(data) ? data : (data.messages || []);
+            arr.forEach(function (obj) {
+              if (obj && (obj.mes !== undefined || obj.content !== undefined || obj.text !== undefined)) {
+                msgs.push({
+                  name: obj.name || obj.role || (obj.is_user ? '我' : '角色'),
+                  date: obj.send_date || '',
+                  text: String(obj.mes || obj.content || obj.text || '')
+                });
+              }
+            });
+          } catch (e) {}
+        }
+        if (msgs.length === 0 && trimmed) {
+          msgs.push({ name: '原文', date: '', text: trimmed });
+        }
+        return msgs;
+      }
+
+      function renderChatReader(chat, query) {
+        document.getElementById('chatReaderTitle').textContent = chat.name || '聊天记录';
+        var wrap = document.getElementById('chatMessagesWrap');
+        wrap.innerHTML = '';
+        var q = (query || '').trim().toLowerCase();
+        var list = (chat.messages || []).filter(function (m) {
+          if (!q) return true;
+          return (m.name + ' ' + m.text).toLowerCase().indexOf(q) >= 0;
+        });
+        if (list.length === 0) {
+          var h = document.createElement('div');
+          h.className = 'tag-empty-hint';
+          h.textContent = '未找到匹配的消息';
+          wrap.appendChild(h);
+          return;
+        }
+        list.forEach(function (m) {
+          var box = document.createElement('div');
+          box.className = 'chat-msg';
+          var head = document.createElement('div');
+          head.className = 'chat-msg-head';
+          var n = document.createElement('span');
+          n.textContent = m.name || '消息';
+          var d = document.createElement('span');
+          d.textContent = m.date || '';
+          head.appendChild(n);
+          head.appendChild(d);
+          var txt = document.createElement('div');
+          txt.className = 'chat-msg-text';
+          txt.textContent = m.text || '';
+          box.appendChild(head);
+          box.appendChild(txt);
+          wrap.appendChild(box);
+        });
+      }
+
+      /* ===== Downloads ===== */
+      function downloadBlob(blob, filename) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 400);
+      }
+
+      function exportCardPng(card) {
+        if (!card) return;
+        buildCharaPngBlob(card.image, card).then(function (blob) {
+          downloadBlob(blob, (card.name || 'character') + '.png');
+          toast('已导出 PNG 角色卡');
+        });
+      }
+
+      function exportCardJson(card) {
+        if (!card) return;
+        var blob = new Blob([JSON.stringify(buildV2Json(card), null, 2)], { type: 'application/json' });
+        downloadBlob(blob, (card.name || 'character') + '.json');
+        toast('已导出 JSON (V2)');
+      }
+
+      /* ===== URL Import ===== */
+      function previewUrlImage() {
+        var url = document.getElementById('urlImportInput').value.trim();
+        var box = document.getElementById('urlPreviewBox');
+        var info = document.getElementById('urlPreviewInfo');
+        if (!url) {
+          toast('请先输入图片链接');
+          return;
+        }
+        state.urlPreviewData = null;
+        box.textContent = '加载中…';
+        info.textContent = '';
+
+        fetch(url)
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.blob();
+          })
+          .then(function (blob) {
+            var reader = new FileReader();
+            reader.onload = function () {
+              var dataUrl = reader.result;
+              blob.arrayBuffer().then(function (ab) {
+                var parsed = parseCharaFromPngBuffer(ab);
+                state.urlPreviewData = { url: url, dataUrl: dataUrl, parsed: parsed };
+                box.innerHTML = '';
+                var img = document.createElement('img');
+                img.src = dataUrl;
+                img.onload = function () {
+                  var kb = (blob.size / 1024).toFixed(1);
+                  info.textContent = img.naturalWidth + '×' + img.naturalHeight + ' · ' + kb + ' KB' + (parsed ? ' · 检测到酒馆角色卡数据' : ' · 普通图片');
+                };
+                box.appendChild(img);
+                if (parsed) {
+                  var d = (parsed.spec === 'chara_card_v2' && parsed.data) ? parsed.data : parsed;
+                  if (!document.getElementById('urlCardName').value) document.getElementById('urlCardName').value = d.name || '';
+                  if (!document.getElementById('urlCardAuthor').value) document.getElementById('urlCardAuthor').value = d.creator || '';
+                }
+              });
+            };
+            reader.readAsDataURL(blob);
+          })
+          .catch(function () {
+            var img = new Image();
+            img.onload = function () {
+              state.urlPreviewData = { url: url, dataUrl: url, parsed: null };
+              box.innerHTML = '';
+              box.appendChild(img);
+              info.textContent = img.naturalWidth + '×' + img.naturalHeight + ' · 跨域链接预览成功（直接保存链接）';
+            };
+            img.onerror = function () {
+              box.textContent = '无法加载该图片链接，请检查地址是否正确';
+              info.textContent = '';
+            };
+            img.src = url;
+          });
+      }
+
+      /* ===== Global Delegated Events ===== */
+      document.addEventListener('click', function (e) {
+        var el = e.target.closest('[data-action]');
+        if (!el) {
+          if (!e.target.closest('.popover')) closeAllPopovers();
+          if (e.target.classList && e.target.classList.contains('modal-backdrop')) closeAllModals();
+          return;
+        }
+        var action = el.getAttribute('data-action');
+
+        if (action === 'toggle-theme') {
+          var cur = document.documentElement.getAttribute('data-theme');
+          applyTheme(cur === 'dark' ? 'light' : 'dark');
+          return;
+        }
+        if (action === 'toggle-size-menu') {
+          e.stopPropagation();
+          togglePopover('sizePopover', el, true);
+          return;
+        }
+        if (action === 'set-size-preset') {
+          applyCardSize(el.getAttribute('data-size'));
+          return;
+        }
+        if (action === 'toggle-filter-menu') {
+          e.stopPropagation();
+          renderFilterPopover();
+          togglePopover('filterPopover', el, false);
+          return;
+        }
+        if (action === 'toggle-import-menu') {
+          e.stopPropagation();
+          togglePopover('importPopover', el, true);
+          return;
+        }
+        if (action === 'toggle-export-menu') {
+          e.stopPropagation();
+          togglePopover('exportPopover', el, true);
+          return;
+        }
+        if (action === 'toggle-detail-export') {
+          e.stopPropagation();
+          togglePopover('detailExportPopover', el, true);
+          return;
+        }
+        if (action === 'toggle-card-export') {
+          e.stopPropagation();
+          state.exportTargetId = el.getAttribute('data-id');
+          togglePopover('cardExportPopover', el, true);
+          return;
+        }
+        if (action === 'clear-search') {
+          state.search = '';
+          document.getElementById('searchInput').value = '';
+          renderHome();
+          return;
+        }
+        if (action === 'set-filter-mode') {
+          state.filterMode = el.getAttribute('data-mode') || 'any';
+          state.filterUntagged = false;
+          renderFilterPopover();
+          renderHome();
+          return;
+        }
+        if (action === 'toggle-untagged') {
+          state.filterUntagged = !state.filterUntagged;
+          if (state.filterUntagged) state.filterTags = [];
+          renderFilterPopover();
+          renderHome();
+          return;
+        }
+        if (action === 'toggle-filter-tag') {
+          var tg = el.getAttribute('data-tag');
+          state.filterUntagged = false;
+          var i = state.filterTags.indexOf(tg);
+          if (i >= 0) state.filterTags.splice(i, 1);
+          else state.filterTags.push(tg);
+          renderFilterPopover();
+          renderHome();
+          return;
+        }
+        if (action === 'reset-filters') {
+          state.filterTags = [];
+          state.filterUntagged = false;
+          state.filterMode = 'any';
+          renderFilterPopover();
+          renderHome();
+          return;
+        }
+        if (action === 'new-card') {
+          closeAllPopovers();
+          var nc = normalizeCard({ name: '新角色' }, '');
+          persistCard(nc);
+          renderHome();
+          openDetail(nc.id);
+          return;
+        }
+        if (action === 'import-image') {
+          closeAllPopovers();
+          document.getElementById('imageFileInput').value = '';
+          document.getElementById('imageFileInput').click();
+          return;
+        }
+        if (action === 'import-json') {
+          closeAllPopovers();
+          document.getElementById('jsonFileInput').value = '';
+          document.getElementById('jsonFileInput').click();
+          return;
+        }
+        if (action === 'open-url-import') {
+          state.urlPreviewData = null;
+          document.getElementById('urlImportInput').value = '';
+          document.getElementById('urlCardName').value = '';
+          document.getElementById('urlCardAuthor').value = '';
+          document.getElementById('urlCardSource').value = '';
+          document.getElementById('urlPreviewBox').textContent = '输入图片链接后点击「加载预览」';
+          document.getElementById('urlPreviewInfo').textContent = '';
+          openModal('urlImportModal');
+          return;
+        }
+        if (action === 'preview-url-image') {
+          previewUrlImage();
+          return;
+        }
+        if (action === 'confirm-url-import') {
+          if (!state.urlPreviewData) {
+            toast('请先加载并预览图片');
+            return;
+          }
+          var uCard = normalizeCard(state.urlPreviewData.parsed, state.urlPreviewData.dataUrl, '未命名');
+          var nm = document.getElementById('urlCardName').value.trim();
+          var au = document.getElementById('urlCardAuthor').value.trim();
+          var su = document.getElementById('urlCardSource').value.trim();
+          if (nm) uCard.name = nm;
+          if (au) uCard.author = au;
+          if (su) uCard.sourceUrl = su;
+          persistCard(uCard);
+          closeAllModals();
+          renderHome();
+          toast('已导入：' + uCard.name);
+          return;
+        }
+        if (action === 'export-backup-all') {
+          closeAllPopovers();
+          var blob = new Blob([JSON.stringify({ app: 'FOLIO', version: 1, cards: state.cards }, null, 2)], { type: 'application/json' });
+          downloadBlob(blob, 'folio_backup_' + new Date().toISOString().slice(0, 10) + '.json');
+          toast('已导出全部备份');
+          return;
+        }
+        if (action === 'open-card') {
+          closeAllPopovers();
+          openDetail(el.getAttribute('data-id'));
+          return;
+        }
+        if (action === 'back-home') {
+          closeAllPopovers();
+          saveCurrentCardForm(true);
+          document.getElementById('detailView').classList.add('view-hidden');
+          document.getElementById('homeView').classList.remove('view-hidden');
+          renderHome();
+          window.scrollTo(0, state.homeScrollY || 0);
+          return;
+        }
+        if (action === 'save-card') {
+          saveCurrentCardForm(false);
+          return;
+        }
+        if (action === 'delete-card') {
+          var card = getCurrentCard();
+          if (!card) return;
+          if (confirm('确定删除「' + (card.name || '未命名') + '」？')) {
+            removeCardById(card.id);
+            document.getElementById('detailView').classList.add('view-hidden');
+            document.getElementById('homeView').classList.remove('view-hidden');
+            renderHome();
+            window.scrollTo(0, state.homeScrollY || 0);
+            toast('已删除');
+          }
+          return;
+        }
+        if (action === 'change-cover') {
+          document.getElementById('coverFileInput').value = '';
+          document.getElementById('coverFileInput').click();
+          return;
+        }
+        if (action === 'open-source-url') {
+          var u = document.getElementById('detailSourceUrl').value.trim();
+          if (!u) { toast('请先填写作品链接'); return; }
+          if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+          window.open(u, '_blank', 'noopener,noreferrer');
+          return;
+        }
+        if (action === 'add-detail-tag') {
+          var c = getCurrentCard();
+          if (!c) return;
+          var inp = document.getElementById('detailNewTagInput');
+          var raw = inp.value.trim();
+          if (!raw) return;
+          c.tags = c.tags || [];
+          raw.split(/[,，]/).forEach(function (part) {
+            var t = part.trim();
+            if (t && c.tags.indexOf(t) === -1) c.tags.push(t);
+          });
+          inp.value = '';
+          persistCard(c);
+          renderDetailTags(c);
+          return;
+        }
+        if (action === 'toggle-detail-tag') {
+          var cc = getCurrentCard();
+          if (!cc) return;
+          var tag = el.getAttribute('data-tag');
+          cc.tags = cc.tags || [];
+          var ti = cc.tags.indexOf(tag);
+          if (ti >= 0) cc.tags.splice(ti, 1);
+          else cc.tags.push(tag);
+          persistCard(cc);
+          renderDetailTags(cc);
+          return;
+        }
+        if (action === 'copy-persona') {
+          var txt = document.getElementById('detailPersona').value;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () { toast('已复制人设'); });
+          } else {
+            toast('当前环境不支持自动复制');
+          }
+          return;
+        }
+        if (action === 'open-book-modal') {
+          var bc = getCurrentCard();
+          if (!bc) return;
+          state.draftBook = JSON.parse(JSON.stringify(bc.bookEntries || []));
+          renderBookEntries();
+          openModal('bookModal');
+          return;
+        }
+        if (action === 'add-book-entry') {
+          state.draftBook.push({ keys: '', content: '', comment: '', enabled: true });
+          renderBookEntries();
+          return;
+        }
+        if (action === 'toggle-book-entry') {
+          var bi = Number(el.getAttribute('data-idx'));
+          if (state.draftBook[bi]) state.draftBook[bi].enabled = state.draftBook[bi].enabled === false;
+          renderBookEntries();
+          return;
+        }
+        if (action === 'del-book-entry') {
+          state.draftBook.splice(Number(el.getAttribute('data-idx')), 1);
+          renderBookEntries();
+          return;
+        }
+        if (action === 'save-book-modal') {
+          var bcc = getCurrentCard();
+          if (!bcc) return;
+          bcc.bookEntries = state.draftBook;
+          persistCard(bcc);
+          renderDetailCounts(bcc);
+          closeAllModals();
+          toast('已更新世界书');
+          return;
+        }
+        if (action === 'open-greeting-modal') {
+          var gc = getCurrentCard();
+          if (!gc) return;
+          state.draftGreetings = JSON.parse(JSON.stringify(gc.greetings || []));
+          renderGreetingEntries();
+          openModal('greetingModal');
+          return;
+        }
+        if (action === 'add-greeting-entry') {
+          state.draftGreetings.push('');
+          renderGreetingEntries();
+          return;
+        }
+        if (action === 'copy-greeting-entry') {
+          var gtxt = state.draftGreetings[Number(el.getAttribute('data-idx'))] || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(gtxt).then(function () { toast('已复制开场白'); });
+          }
+          return;
+        }
+        if (action === 'del-greeting-entry') {
+          state.draftGreetings.splice(Number(el.getAttribute('data-idx')), 1);
+          renderGreetingEntries();
+          return;
+        }
+        if (action === 'save-greeting-modal') {
+          var gcc = getCurrentCard();
+          if (!gcc) return;
+          gcc.greetings = state.draftGreetings;
+          persistCard(gcc);
+          renderDetailCounts(gcc);
+          closeAllModals();
+          toast('已更新开场白');
+          return;
+        }
+        if (action === 'import-chat-log') {
+          document.getElementById('chatFileInput').value = '';
+          document.getElementById('chatFileInput').click();
+          return;
+        }
+        if (action === 'read-chat') {
+          var rcc = getCurrentCard();
+          if (!rcc) return;
+          var ch = (rcc.chats || []).find(function (x) { return x.id === el.getAttribute('data-chat-id'); });
+          if (!ch) return;
+          state.activeChat = ch;
+          document.getElementById('chatSearchInput').value = '';
+          renderChatReader(ch, '');
+          openModal('chatReaderModal');
+          return;
+        }
+        if (action === 'delete-chat') {
+          var dcc = getCurrentCard();
+          if (!dcc) return;
+          var cid = el.getAttribute('data-chat-id');
+          if (confirm('确定删除该条聊天记录？')) {
+            dcc.chats = (dcc.chats || []).filter(function (x) { return x.id !== cid; });
+            persistCard(dcc);
+            renderDetailChats(dcc);
+            toast('已删除聊天记录');
+          }
+          return;
+        }
+        if (action === 'export-active-chat') {
+          if (!state.activeChat) return;
+          var cb = new Blob([state.activeChat.raw || ''], { type: 'text/plain;charset=utf-8' });
+          downloadBlob(cb, state.activeChat.name || 'chat.jsonl');
+          return;
+        }
+        if (action === 'export-current-png') {
+          closeAllPopovers();
+          saveCurrentCardForm(true);
+          exportCardPng(getCurrentCard());
+          return;
+        }
+        if (action === 'export-current-json') {
+          closeAllPopovers();
+          saveCurrentCardForm(true);
+          exportCardJson(getCurrentCard());
+          return;
+        }
+        if (action === 'export-target-png') {
+          closeAllPopovers();
+          var tp = state.cards.find(function (x) { return x.id === state.exportTargetId; });
+          exportCardPng(tp);
+          return;
+        }
+        if (action === 'export-target-json') {
+          closeAllPopovers();
+          var tj = state.cards.find(function (x) { return x.id === state.exportTargetId; });
+          exportCardJson(tj);
+          return;
+        }
+        if (action === 'close-modal') {
+          closeAllModals();
+          return;
+        }
+      });
+
+      /* ===== Input Events ===== */
+      document.getElementById('searchInput').addEventListener('input', function (e) {
+        state.search = e.target.value;
+        renderHome();
+      });
+
+      document.getElementById('sizeSlider').addEventListener('input', function (e) {
+        applyCardSize(e.target.value);
+      });
+
+      document.getElementById('detailNewTagInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ',' || e.key === '，') {
+          e.preventDefault();
+          var btn = document.querySelector('[data-action="add-detail-tag"]');
+          if (btn) btn.click();
+        }
+      });
+
+      document.getElementById('chatSearchInput').addEventListener('input', function (e) {
+        if (state.activeChat) renderChatReader(state.activeChat, e.target.value);
+      });
+
+      /* ===== File Inputs ===== */
+      document.getElementById('imageFileInput').addEventListener('change', function (e) {
+        var files = Array.prototype.slice.call(e.target.files || []);
+        if (!files.length) return;
+        files.forEach(function (file) {
+          var reader = new FileReader();
+          reader.onload = function () {
+            var dataUrl = reader.result;
+            file.arrayBuffer().then(function (ab) {
+              var parsed = parseCharaFromPngBuffer(ab);
+              var baseName = file.name.replace(/\.[^.]+$/, '');
+              var card = normalizeCard(parsed, dataUrl, baseName);
+              persistCard(card);
+              renderHome();
+              toast(parsed ? ('已解析角色卡：' + card.name) : ('已导入图片：' + card.name));
+            });
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+
+      document.getElementById('coverFileInput').addEventListener('change', function (e) {
+        var file = (e.target.files || [])[0];
+        var card = getCurrentCard();
+        if (!file || !card) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          card.image = reader.result;
+          persistCard(card);
+          var img = document.getElementById('detailCoverImg');
+          var ph = document.getElementById('detailCoverPlaceholder');
+          img.src = card.image;
+          img.style.display = 'block';
+          ph.style.display = 'none';
+          toast('已更换封面');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('jsonFileInput').addEventListener('change', function (e) {
+        var files = Array.prototype.slice.call(e.target.files || []);
+        if (!files.length) return;
+        files.forEach(function (file) {
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var data = JSON.parse(reader.result);
+              if (data && Array.isArray(data.cards)) {
+                data.cards.forEach(function (c) {
+                  var copy = Object.assign({}, c);
+                  if (!copy.id) copy.id = genId();
+                  persistCard(copy);
+                });
+                renderHome();
+                toast('已恢复 ' + data.cards.length + ' 张备份');
+              } else {
+                var card = normalizeCard(data, '', file.name.replace(/\.json$/i, ''));
+                persistCard(card);
+                renderHome();
+                toast('已导入 JSON：' + card.name);
+              }
+            } catch (err) {
+              toast('JSON 格式无效：' + file.name);
+            }
+          };
+          reader.readAsText(file);
+        });
+      });
+
+      document.getElementById('chatFileInput').addEventListener('change', function (e) {
+        var files = Array.prototype.slice.call(e.target.files || []);
+        var card = getCurrentCard();
+        if (!files.length || !card) return;
+        files.forEach(function (file) {
+          var reader = new FileReader();
+          reader.onload = function () {
+            var raw = String(reader.result || '');
+            var msgs = parseChatFile(raw, file.name);
+            card.chats = card.chats || [];
+            card.chats.unshift({
+              id: genId(),
+              name: file.name,
+              size: file.size,
+              importedAt: Date.now(),
+              messages: msgs,
+              raw: raw
+            });
+            persistCard(card);
+            renderDetailChats(card);
+            toast('已导入聊天记录：' + file.name);
+          };
+          reader.readAsText(file);
+        });
+      });
+
+      /* ===== Init ===== */
+      applyTheme(safeGetLS(LS_THEME_KEY) || 'light');
+      applyCardSize(safeGetLS(LS_SIZE_KEY) || 152);
+      initDB().then(function () {
+        renderHome();
+      });
+    })();
+  </script>
+</body>
+</html>
