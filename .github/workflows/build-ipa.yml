@@ -1,0 +1,63 @@
+name: Build Un-signed IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate Xcode project with XcodeGen
+        run: |
+          brew install xcodegen
+          cat <<EOF > project.yml
+          name: Folio
+          options:
+            bundleIdPrefix: com.local
+          targets:
+            Folio:
+              type: application
+              platform: iOS
+              deploymentTarget: "15.0"
+              sources:
+                - ContentView.swift
+              resources:
+                - index.html
+              info:
+                path: Info.plist
+              settings:
+                base:
+                  PRODUCT_BUNDLE_IDENTIFIER: com.local.folio
+                  CODE_SIGNING_ALLOWED: "NO"
+                  CODE_SIGNING_REQUIRED: "NO"
+                  CODE_SIGN_IDENTITY: ""
+          EOF
+          xcodegen generate
+
+      - name: Build .app
+        run: |
+          xcodebuild -project Folio.xcodeproj \
+            -scheme Folio \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package .ipa
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/Folio.app Payload/
+          zip -r Folio.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Folio-iOS-IPA
+          path: Folio.ipa
