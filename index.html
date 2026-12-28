@@ -11,6 +11,9 @@
   <meta name="theme-color" content="#F7F6F3" id="themeColorMeta" />
   <title>藏笺 | FOLIO</title>
   <style>
+    /* =====================================================================
+       Design Tokens: Kinfolk / Art Monograph (Light & Matte Dark)
+       ===================================================================== */
     :root {
       --bg: #F7F6F3;
       --surface: #FFFFFF;
@@ -23,13 +26,10 @@
       --accent: #1A1A1A;
       --accent-text: #F7F6F3;
       --danger: #B33A3A;
+      --danger-soft: rgba(179, 58, 58, 0.08);
       --radius: 10px;
       --radius-sm: 7px;
       --card-min-w: 152px;
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --safe-left: env(safe-area-inset-left, 0px);
-      --safe-right: env(safe-area-inset-right, 0px);
       --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       --font-serif: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
     }
@@ -46,6 +46,7 @@
       --accent: #ECEBE6;
       --accent-text: #0F0F0E;
       --danger: #DF6666;
+      --danger-soft: rgba(223, 102, 102, 0.12);
     }
 
     *, *::before, *::after {
@@ -53,7 +54,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Native smooth vertical scrolling on iOS Safari & WKWebView */
     html {
       margin: 0;
       padding: 0;
@@ -79,7 +79,7 @@
       overscroll-behavior-y: none;
     }
 
-    /* Lock background scroll cleanly when modal is open */
+    /* Lock background scroll when modal is open */
     body.modal-open {
       overflow: hidden;
       position: fixed;
@@ -106,7 +106,7 @@
       text-decoration: none;
     }
 
-    /* App Shell - Fullscreen Edge-to-Edge with iOS Safe Area */
+    /* App Shell: Edge-to-edge fluid layout */
     .app-shell {
       width: 100%;
       min-height: 100vh;
@@ -258,7 +258,7 @@
       display: inline-flex;
     }
 
-    /* Toolbar Row 3: Filter left, Import/Export/New right */
+    /* Toolbar Row 3 */
     .toolbar-row {
       display: flex;
       align-items: center;
@@ -312,9 +312,10 @@
       border-color: var(--border);
     }
 
-    .btn-danger:hover {
+    .btn-danger:hover,
+    .btn-danger.armed {
       border-color: var(--danger);
-      background: rgba(179, 58, 58, 0.06);
+      background: var(--danger-soft);
     }
 
     .btn-sm {
@@ -361,7 +362,6 @@
       text-decoration: underline;
     }
 
-    /* Divider */
     .hairline {
       height: 1px;
       background: var(--border);
@@ -656,7 +656,7 @@
       gap: 8px;
     }
 
-    /* Tags Section - Open flat wrapping, NO cramped scroll box */
+    /* Open flat-wrapping tag pool */
     .tag-create-row {
       display: flex;
       gap: 6px;
@@ -729,7 +729,7 @@
       border-color: var(--border-strong);
     }
 
-    /* Summary Rows (Worldbook / Greetings) */
+    /* Summary Rows */
     .summary-section {
       display: flex;
       flex-direction: column;
@@ -809,7 +809,7 @@
       flex-shrink: 0;
     }
 
-    /* Fixed Floating Popover / Dropdown Menus */
+    /* Fixed Floating Popover */
     .popover {
       position: fixed;
       z-index: 1200;
@@ -1119,7 +1119,7 @@
     }
   </style>
 </head>
-<body>
+<body onclick="">
   <div class="app-shell">
     <!-- HOME VIEW -->
     <div id="homeView" class="container">
@@ -1132,7 +1132,7 @@
             <span class="brand-count" id="cardCountBadge">0 册</span>
           </div>
           <div class="header-utils">
-            <button class="icon-btn" id="sizeBtn" data-action="toggle-size-menu" title="调整卡片大小" aria-label="调整卡片大小">
+            <button type="button" class="icon-btn" id="sizeBtn" data-action="toggle-size-menu" title="调整卡片大小" aria-label="调整卡片大小">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <rect x="3" y="3" width="7" height="7" rx="1.2"></rect>
                 <rect x="14" y="3" width="7" height="7" rx="1.2"></rect>
@@ -1140,7 +1140,7 @@
                 <rect x="14" y="14" width="7" height="7" rx="1.2"></rect>
               </svg>
             </button>
-            <button class="icon-btn" id="themeBtn" data-action="toggle-theme" title="切换主题" aria-label="切换主题">
+            <button type="button" class="icon-btn" id="themeBtn" data-action="toggle-theme" title="切换主题" aria-label="切换主题">
               <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
               </svg>
@@ -1154,11 +1154,11 @@
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
           <input type="text" id="searchInput" class="search-input" placeholder="检索名称、作者或标签…" autocomplete="off" />
-          <button class="search-clear" id="searchClearBtn" data-action="clear-search" aria-label="清除搜索">×</button>
+          <button type="button" class="search-clear" id="searchClearBtn" data-action="clear-search" aria-label="清除搜索">×</button>
         </div>
 
         <div class="toolbar-row">
-          <button class="btn" id="filterBtn" data-action="toggle-filter-menu">
+          <button type="button" class="btn" id="filterBtn" data-action="toggle-filter-menu">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
             </svg>
@@ -1166,7 +1166,7 @@
           </button>
 
           <div class="toolbar-right">
-            <button class="btn" id="importMenuBtn" data-action="toggle-import-menu">
+            <button type="button" class="btn" id="importMenuBtn" data-action="toggle-import-menu">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>
@@ -1174,7 +1174,7 @@
               </svg>
               <span>导入 ▾</span>
             </button>
-            <button class="btn" id="exportMenuBtn" data-action="toggle-export-menu">
+            <button type="button" class="btn" id="exportMenuBtn" data-action="toggle-export-menu">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="17 8 12 3 7 8"></polyline>
@@ -1182,7 +1182,7 @@
               </svg>
               <span>导出 ▾</span>
             </button>
-            <button class="btn btn-primary" data-action="new-card">＋ 新建</button>
+            <button type="button" class="btn btn-primary" data-action="new-card">＋ 新建</button>
           </div>
         </div>
 
@@ -1197,10 +1197,10 @@
           <div class="empty-title">尚无藏笺</div>
           <div class="empty-sub">纯本地离线存储 · 兼容 SillyTavern V1 / V2 角色卡 PNG 与 JSON</div>
           <div class="empty-actions">
-            <button class="btn btn-primary" data-action="import-image">导入图片 / PNG</button>
-            <button class="btn" data-action="open-url-import">链接导入</button>
-            <button class="btn" data-action="import-json">导入 JSON</button>
-            <button class="btn" data-action="new-card">＋ 新建</button>
+            <button type="button" class="btn btn-primary" data-action="import-image">导入图片 / PNG</button>
+            <button type="button" class="btn" data-action="open-url-import">链接导入</button>
+            <button type="button" class="btn" data-action="import-json">导入 JSON</button>
+            <button type="button" class="btn" data-action="new-card">＋ 新建</button>
           </div>
         </div>
       </main>
@@ -1213,11 +1213,11 @@
     <!-- DETAIL VIEW -->
     <div id="detailView" class="container view-hidden">
       <div class="detail-header">
-        <button class="btn" data-action="back-home">← 返回</button>
+        <button type="button" class="btn" data-action="back-home">← 返回</button>
         <div class="detail-actions">
-          <button class="btn" id="detailExportBtn" data-action="toggle-detail-export">导出 ▾</button>
-          <button class="btn btn-danger" data-action="delete-card">删除</button>
-          <button class="btn btn-primary" data-action="save-card">保存</button>
+          <button type="button" class="btn" id="detailExportBtn" data-action="toggle-detail-export">导出 ▾</button>
+          <button type="button" class="btn btn-danger" id="detailDeleteBtn" data-action="delete-card">删除</button>
+          <button type="button" class="btn btn-primary" data-action="save-card">保存</button>
         </div>
       </div>
 
@@ -1244,7 +1244,7 @@
             <label class="field-label" for="detailSourceUrl">作品链接</label>
             <div class="url-row">
               <input type="url" id="detailSourceUrl" class="line-input" placeholder="https://..." />
-              <button class="btn btn-sm" data-action="open-source-url">打开</button>
+              <button type="button" class="btn btn-sm" data-action="open-source-url">打开</button>
             </div>
           </div>
 
@@ -1252,7 +1252,7 @@
             <span class="field-label">标签（新建或点选全部已有标签）</span>
             <div class="tag-create-row">
               <input type="text" id="detailNewTagInput" class="line-input" placeholder="输入新标签，回车或点新建…" />
-              <button class="btn btn-sm" data-action="add-detail-tag">＋ 新建</button>
+              <button type="button" class="btn btn-sm" data-action="add-detail-tag">＋ 新建</button>
             </div>
             <div id="detailTagPool" class="tag-pool"></div>
           </div>
@@ -1263,7 +1263,7 @@
           <div class="field-group">
             <div class="field-label-row">
               <label class="field-label" for="detailPersona">人设（上下滑动浏览）</label>
-              <button class="btn btn-sm" data-action="copy-persona">复制人设</button>
+              <button type="button" class="btn btn-sm" data-action="copy-persona">复制人设</button>
             </div>
             <textarea id="detailPersona" class="persona-textarea" placeholder="角色人设、描述、性格或背景设定…"></textarea>
           </div>
@@ -1274,7 +1274,7 @@
                 <span class="summary-title">世界书 / 故事书</span>
                 <span class="summary-count" id="detailBookCount">0 条</span>
               </div>
-              <button class="btn btn-sm" data-action="open-book-modal">管理 / 查看</button>
+              <button type="button" class="btn btn-sm" data-action="open-book-modal">管理 / 查看</button>
             </div>
 
             <div class="summary-row">
@@ -1282,14 +1282,14 @@
                 <span class="summary-title">开场白</span>
                 <span class="summary-count" id="detailGreetingCount">0 条</span>
               </div>
-              <button class="btn btn-sm" data-action="open-greeting-modal">管理 / 查看</button>
+              <button type="button" class="btn btn-sm" data-action="open-greeting-modal">管理 / 查看</button>
             </div>
           </div>
 
           <div class="field-group">
             <div class="field-label-row">
               <span class="summary-title">聊天记录</span>
-              <button class="btn btn-sm" data-action="import-chat-log">＋ 导入聊天记录</button>
+              <button type="button" class="btn btn-sm" data-action="import-chat-log">＋ 导入聊天记录</button>
             </div>
             <div id="detailChatList" class="chat-list"></div>
           </div>
@@ -1306,43 +1306,43 @@
 
   <!-- Popovers -->
   <div id="importPopover" class="popover">
-    <button class="menu-item" data-action="import-image">
+    <button type="button" class="menu-item" data-action="import-image">
       <span class="menu-item-title">导入图片 / PNG</span>
       <span class="menu-item-desc">解析酒馆 PNG 角色卡或普通立绘</span>
     </button>
-    <button class="menu-item" data-action="open-url-import">
+    <button type="button" class="menu-item" data-action="open-url-import">
       <span class="menu-item-title">通过图片链接导入</span>
       <span class="menu-item-desc">加载预览确认内容后再导入</span>
     </button>
-    <button class="menu-item" data-action="import-json">
+    <button type="button" class="menu-item" data-action="import-json">
       <span class="menu-item-title">导入 JSON</span>
       <span class="menu-item-desc">兼容 V1 / V2 单卡或全量备份</span>
     </button>
   </div>
 
   <div id="exportPopover" class="popover">
-    <button class="menu-item" data-action="export-backup-all">
+    <button type="button" class="menu-item" data-action="export-backup-all">
       <span class="menu-item-title">备份全部 (JSON)</span>
       <span class="menu-item-desc">导出全部藏笺与聊天记录</span>
     </button>
   </div>
 
   <div id="detailExportPopover" class="popover">
-    <button class="menu-item" data-action="export-current-png">
+    <button type="button" class="menu-item" data-action="export-current-png">
       <span class="menu-item-title">导出为 PNG 角色卡</span>
       <span class="menu-item-desc">内嵌 SillyTavern V2 元数据</span>
     </button>
-    <button class="menu-item" data-action="export-current-json">
+    <button type="button" class="menu-item" data-action="export-current-json">
       <span class="menu-item-title">导出为 JSON (V2)</span>
       <span class="menu-item-desc">标准酒馆角色卡格式</span>
     </button>
   </div>
 
   <div id="cardExportPopover" class="popover">
-    <button class="menu-item" data-action="export-target-png">
+    <button type="button" class="menu-item" data-action="export-target-png">
       <span class="menu-item-title">导出为 PNG 角色卡</span>
     </button>
-    <button class="menu-item" data-action="export-target-json">
+    <button type="button" class="menu-item" data-action="export-target-json">
       <span class="menu-item-title">导出为 JSON (V2)</span>
     </button>
   </div>
@@ -1354,9 +1354,9 @@
         <span class="field-label" id="sizeValueLabel">152px</span>
       </div>
       <div class="size-presets">
-        <button class="btn btn-sm" style="justify-content:center;" data-action="set-size-preset" data-size="112">小</button>
-        <button class="btn btn-sm" style="justify-content:center;" data-action="set-size-preset" data-size="152">中</button>
-        <button class="btn btn-sm" style="justify-content:center;" data-action="set-size-preset" data-size="220">大</button>
+        <button type="button" class="btn btn-sm" style="justify-content:center;" data-action="set-size-preset" data-size="112">小</button>
+        <button type="button" class="btn btn-sm" style="justify-content:center;" data-action="set-size-preset" data-size="152">中</button>
+        <button type="button" class="btn btn-sm" style="justify-content:center;" data-action="set-size-preset" data-size="220">大</button>
       </div>
       <input type="range" id="sizeSlider" class="size-slider" min="100" max="300" step="4" value="152" />
     </div>
@@ -1366,12 +1366,12 @@
     <div class="filter-popover-inner">
       <div class="field-label-row">
         <span class="field-label">按标签筛选</span>
-        <button class="filter-reset-btn" data-action="reset-filters">重置</button>
+        <button type="button" class="filter-reset-btn" data-action="reset-filters">重置</button>
       </div>
       <div class="filter-mode-row">
-        <button class="tag-chip" id="filterModeAny" data-action="set-filter-mode" data-mode="any">匹配任一</button>
-        <button class="tag-chip" id="filterModeAll" data-action="set-filter-mode" data-mode="all">同时匹配</button>
-        <button class="tag-chip" id="filterUntaggedBtn" data-action="toggle-untagged">无标签</button>
+        <button type="button" class="tag-chip" id="filterModeAny" data-action="set-filter-mode" data-mode="any">匹配任一</button>
+        <button type="button" class="tag-chip" id="filterModeAll" data-action="set-filter-mode" data-mode="all">同时匹配</button>
+        <button type="button" class="tag-chip" id="filterUntaggedBtn" data-action="toggle-untagged">无标签</button>
       </div>
       <div class="menu-divider" style="margin:2px 0;"></div>
       <div id="filterTagsWrap" class="filter-tags-wrap"></div>
@@ -1383,12 +1383,12 @@
     <div class="modal-panel">
       <div class="modal-header">
         <span class="modal-title">通过图片链接导入</span>
-        <button class="icon-btn" data-action="close-modal">×</button>
+        <button type="button" class="icon-btn" data-action="close-modal">×</button>
       </div>
       <div class="modal-body">
         <div class="url-row">
           <input type="url" id="urlImportInput" class="modal-box-input" placeholder="粘贴图片 URL（https://...）" />
-          <button class="btn" data-action="preview-url-image">加载预览</button>
+          <button type="button" class="btn" data-action="preview-url-image">加载预览</button>
         </div>
         <div id="urlPreviewBox" class="url-preview-box">输入图片链接后点击「加载预览」</div>
         <div id="urlPreviewInfo" class="field-label"></div>
@@ -1406,8 +1406,8 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn" data-action="close-modal">取消</button>
-        <button class="btn btn-primary" data-action="confirm-url-import">确认导入</button>
+        <button type="button" class="btn" data-action="close-modal">取消</button>
+        <button type="button" class="btn btn-primary" data-action="confirm-url-import">确认导入</button>
       </div>
     </div>
   </div>
@@ -1417,15 +1417,15 @@
     <div class="modal-panel">
       <div class="modal-header">
         <span class="modal-title">世界书 / 故事书</span>
-        <button class="icon-btn" data-action="close-modal">×</button>
+        <button type="button" class="icon-btn" data-action="close-modal">×</button>
       </div>
       <div class="modal-body">
         <div id="bookEntriesWrap" style="display:flex;flex-direction:column;gap:10px;"></div>
-        <button class="btn" data-action="add-book-entry" style="align-self:flex-start;">＋ 新增条目</button>
+        <button type="button" class="btn" data-action="add-book-entry" style="align-self:flex-start;">＋ 新增条目</button>
       </div>
       <div class="modal-footer">
-        <button class="btn" data-action="close-modal">关闭</button>
-        <button class="btn btn-primary" data-action="save-book-modal">应用更改</button>
+        <button type="button" class="btn" data-action="close-modal">关闭</button>
+        <button type="button" class="btn btn-primary" data-action="save-book-modal">应用更改</button>
       </div>
     </div>
   </div>
@@ -1435,15 +1435,15 @@
     <div class="modal-panel">
       <div class="modal-header">
         <span class="modal-title">开场白管理</span>
-        <button class="icon-btn" data-action="close-modal">×</button>
+        <button type="button" class="icon-btn" data-action="close-modal">×</button>
       </div>
       <div class="modal-body">
         <div id="greetingEntriesWrap" style="display:flex;flex-direction:column;gap:10px;"></div>
-        <button class="btn" data-action="add-greeting-entry" style="align-self:flex-start;">＋ 新增开场白</button>
+        <button type="button" class="btn" data-action="add-greeting-entry" style="align-self:flex-start;">＋ 新增开场白</button>
       </div>
       <div class="modal-footer">
-        <button class="btn" data-action="close-modal">关闭</button>
-        <button class="btn btn-primary" data-action="save-greeting-modal">应用更改</button>
+        <button type="button" class="btn" data-action="close-modal">关闭</button>
+        <button type="button" class="btn btn-primary" data-action="save-greeting-modal">应用更改</button>
       </div>
     </div>
   </div>
@@ -1453,15 +1453,15 @@
     <div class="modal-panel">
       <div class="modal-header">
         <span class="modal-title" id="chatReaderTitle">聊天记录</span>
-        <button class="icon-btn" data-action="close-modal">×</button>
+        <button type="button" class="icon-btn" data-action="close-modal">×</button>
       </div>
       <div class="modal-body">
         <input type="text" id="chatSearchInput" class="modal-box-input" placeholder="在当前聊天记录中搜索…" />
         <div id="chatMessagesWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
       <div class="modal-footer">
-        <button class="btn" data-action="export-active-chat">导出原文件</button>
-        <button class="btn btn-primary" data-action="close-modal">关闭</button>
+        <button type="button" class="btn" data-action="export-active-chat">导出原文件</button>
+        <button type="button" class="btn btn-primary" data-action="close-modal">关闭</button>
       </div>
     </div>
   </div>
@@ -1494,6 +1494,10 @@
         activeChat: null,
         homeScrollY: 0,
         modalScrollY: 0,
+        deleteCardArmed: false,
+        deleteCardTimer: null,
+        deleteChatArmedId: null,
+        deleteChatTimer: null,
         db: null
       };
 
@@ -1519,6 +1523,38 @@
         }, 2000);
       }
 
+      function safeCopy(text, successMsg) {
+        if (!text) {
+          toast('内容为空');
+          return;
+        }
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) {
+            toast(successMsg || '已复制');
+            return;
+          }
+        } catch (e) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            toast(successMsg || '已复制');
+          }).catch(function () {
+            toast('当前环境不支持自动复制');
+          });
+        } else {
+          toast('当前环境不支持自动复制');
+        }
+      }
+
       function safeGetLS(k) {
         try { return localStorage.getItem(k); } catch (e) { return null; }
       }
@@ -1526,7 +1562,7 @@
         try { localStorage.setItem(k, v); } catch (e) {}
       }
 
-      /* ===== Body Scroll Lock for Modals (iOS Safe) ===== */
+      /* ===== Body Scroll Lock for Modals ===== */
       function lockBodyScroll() {
         if (document.body.classList.contains('modal-open')) return;
         state.modalScrollY = window.scrollY || window.pageYOffset || 0;
@@ -1539,6 +1575,19 @@
         document.body.classList.remove('modal-open');
         document.body.style.top = '';
         window.scrollTo(0, state.modalScrollY);
+      }
+
+      function resetDeleteCardArm() {
+        state.deleteCardArmed = false;
+        if (state.deleteCardTimer) {
+          clearTimeout(state.deleteCardTimer);
+          state.deleteCardTimer = null;
+        }
+        var btn = document.getElementById('detailDeleteBtn');
+        if (btn) {
+          btn.textContent = '删除';
+          btn.classList.remove('armed');
+        }
       }
 
       /* ===== Theme & Size ===== */
@@ -1572,11 +1621,18 @@
         safeSetLS(LS_SIZE_KEY, String(val));
       }
 
-      /* ===== IndexedDB with localStorage Fallback ===== */
+      /* ===== IndexedDB with 800ms Timeout & localStorage Fallback ===== */
       function initDB() {
         return new Promise(function (resolve) {
+          var done = false;
+          function finish(res) {
+            if (done) return;
+            done = true;
+            resolve(res);
+          }
+          setTimeout(function () { finish(loadFallback()); }, 800);
           if (!window.indexedDB) {
-            resolve(loadFallback());
+            finish(loadFallback());
             return;
           }
           try {
@@ -1596,13 +1652,13 @@
                 var rows = Array.isArray(getAll.result) ? getAll.result : [];
                 rows.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
                 state.cards = rows;
-                resolve(rows);
+                finish(rows);
               };
-              getAll.onerror = function () { resolve(loadFallback()); };
+              getAll.onerror = function () { finish(loadFallback()); };
             };
-            req.onerror = function () { resolve(loadFallback()); };
+            req.onerror = function () { finish(loadFallback()); };
           } catch (err) {
-            resolve(loadFallback());
+            finish(loadFallback());
           }
         });
       }
@@ -1929,6 +1985,7 @@
           }
 
           var expBtn = document.createElement('button');
+          expBtn.type = 'button';
           expBtn.className = 'card-quick-export';
           expBtn.setAttribute('data-action', 'toggle-card-export');
           expBtn.setAttribute('data-id', card.id);
@@ -1966,7 +2023,7 @@
         if (state.filterUntagged) {
           var p0 = document.createElement('span');
           p0.className = 'filter-pill';
-          p0.innerHTML = '无标签 <button data-action="toggle-untagged">×</button>';
+          p0.innerHTML = '无标签 <button type="button" data-action="toggle-untagged">×</button>';
           bar.appendChild(p0);
         }
         state.filterTags.forEach(function (t) {
@@ -1974,6 +2031,7 @@
           p.className = 'filter-pill';
           p.textContent = t + ' ';
           var b = document.createElement('button');
+          b.type = 'button';
           b.textContent = '×';
           b.setAttribute('data-action', 'toggle-filter-tag');
           b.setAttribute('data-tag', t);
@@ -1981,6 +2039,7 @@
           bar.appendChild(p);
         });
         var rst = document.createElement('button');
+        rst.type = 'button';
         rst.className = 'filter-reset-btn';
         rst.setAttribute('data-action', 'reset-filters');
         rst.textContent = '清除全部';
@@ -2005,6 +2064,7 @@
         }
         keys.forEach(function (t) {
           var btn = document.createElement('button');
+          btn.type = 'button';
           var sel = !state.filterUntagged && state.filterTags.indexOf(t) >= 0;
           btn.className = 'tag-chip' + (sel ? ' selected' : '');
           btn.setAttribute('data-action', 'toggle-filter-tag');
@@ -2020,6 +2080,7 @@
       }
 
       function openDetail(id) {
+        resetDeleteCardArm();
         state.homeScrollY = window.scrollY || window.pageYOffset || 0;
         state.currentId = id;
         var card = getCurrentCard();
@@ -2068,6 +2129,7 @@
         tags.forEach(function (t) {
           var sel = (card.tags || []).indexOf(t) >= 0;
           var btn = document.createElement('button');
+          btn.type = 'button';
           btn.className = 'tag-chip' + (sel ? ' selected' : '');
           btn.setAttribute('data-action', 'toggle-detail-tag');
           btn.setAttribute('data-tag', t);
@@ -2111,15 +2173,18 @@
           var acts = document.createElement('div');
           acts.className = 'chat-item-actions';
           var viewBtn = document.createElement('button');
+          viewBtn.type = 'button';
           viewBtn.className = 'btn btn-sm';
           viewBtn.setAttribute('data-action', 'read-chat');
           viewBtn.setAttribute('data-chat-id', ch.id);
           viewBtn.textContent = '阅读';
           var delBtn = document.createElement('button');
-          delBtn.className = 'btn btn-sm btn-danger';
+          delBtn.type = 'button';
+          var isArmed = state.deleteChatArmedId === ch.id;
+          delBtn.className = 'btn btn-sm btn-danger' + (isArmed ? ' armed' : '');
           delBtn.setAttribute('data-action', 'delete-chat');
           delBtn.setAttribute('data-chat-id', ch.id);
-          delBtn.textContent = '删';
+          delBtn.textContent = isArmed ? '确认?' : '删';
           acts.appendChild(viewBtn);
           acts.appendChild(delBtn);
 
@@ -2171,7 +2236,6 @@
         pop.style.top = top + 'px';
       }
 
-      /* Close popovers if main page scrolls so they don't float away */
       window.addEventListener('scroll', function () {
         closeAllPopovers();
       }, { passive: true });
@@ -2213,11 +2277,13 @@
           right.style.display = 'flex';
           right.style.gap = '6px';
           var tog = document.createElement('button');
+          tog.type = 'button';
           tog.className = 'tag-chip' + (e.enabled !== false ? ' selected' : '');
           tog.textContent = e.enabled !== false ? '启用' : '停用';
           tog.setAttribute('data-action', 'toggle-book-entry');
           tog.setAttribute('data-idx', String(idx));
           var del = document.createElement('button');
+          del.type = 'button';
           del.className = 'btn btn-sm btn-danger';
           del.textContent = '删除';
           del.setAttribute('data-action', 'del-book-entry');
@@ -2269,11 +2335,13 @@
           right.style.display = 'flex';
           right.style.gap = '6px';
           var cp = document.createElement('button');
+          cp.type = 'button';
           cp.className = 'btn btn-sm';
           cp.textContent = '复制';
           cp.setAttribute('data-action', 'copy-greeting-entry');
           cp.setAttribute('data-idx', String(idx));
           var del = document.createElement('button');
+          del.type = 'button';
           del.className = 'btn btn-sm btn-danger';
           del.textContent = '删除';
           del.setAttribute('data-action', 'del-greeting-entry');
@@ -2460,10 +2528,12 @@
 
       /* ===== Global Delegated Events ===== */
       document.addEventListener('click', function (e) {
-        var el = e.target.closest('[data-action]');
+        var tgt = e.target;
+        if (tgt && tgt.nodeType !== 1) tgt = tgt.parentElement;
+        var el = tgt && tgt.closest ? tgt.closest('[data-action]') : null;
         if (!el) {
-          if (!e.target.closest('.popover')) closeAllPopovers();
-          if (e.target.classList && e.target.classList.contains('modal-backdrop')) closeAllModals();
+          if (!tgt || !tgt.closest || !tgt.closest('.popover')) closeAllPopovers();
+          if (tgt && tgt.classList && tgt.classList.contains('modal-backdrop')) closeAllModals();
           return;
         }
         var action = el.getAttribute('data-action');
@@ -2614,6 +2684,7 @@
         }
         if (action === 'back-home') {
           closeAllPopovers();
+          resetDeleteCardArm();
           saveCurrentCardForm(true);
           document.getElementById('detailView').classList.add('view-hidden');
           document.getElementById('homeView').classList.remove('view-hidden');
@@ -2628,14 +2699,21 @@
         if (action === 'delete-card') {
           var card = getCurrentCard();
           if (!card) return;
-          if (confirm('确定删除「' + (card.name || '未命名') + '」？')) {
-            removeCardById(card.id);
-            document.getElementById('detailView').classList.add('view-hidden');
-            document.getElementById('homeView').classList.remove('view-hidden');
-            renderHome();
-            window.scrollTo(0, state.homeScrollY || 0);
-            toast('已删除');
+          if (!state.deleteCardArmed) {
+            state.deleteCardArmed = true;
+            el.textContent = '确认删除?';
+            el.classList.add('armed');
+            toast('再次点击确认删除');
+            state.deleteCardTimer = setTimeout(resetDeleteCardArm, 3000);
+            return;
           }
+          resetDeleteCardArm();
+          removeCardById(card.id);
+          document.getElementById('detailView').classList.add('view-hidden');
+          document.getElementById('homeView').classList.remove('view-hidden');
+          renderHome();
+          window.scrollTo(0, state.homeScrollY || 0);
+          toast('已删除');
           return;
         }
         if (action === 'change-cover') {
@@ -2679,12 +2757,7 @@
           return;
         }
         if (action === 'copy-persona') {
-          var txt = document.getElementById('detailPersona').value;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(txt).then(function () { toast('已复制人设'); });
-          } else {
-            toast('当前环境不支持自动复制');
-          }
+          safeCopy(document.getElementById('detailPersona').value, '已复制人设');
           return;
         }
         if (action === 'open-book-modal') {
@@ -2735,10 +2808,7 @@
           return;
         }
         if (action === 'copy-greeting-entry') {
-          var gtxt = state.draftGreetings[Number(el.getAttribute('data-idx'))] || '';
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(gtxt).then(function () { toast('已复制开场白'); });
-          }
+          safeCopy(state.draftGreetings[Number(el.getAttribute('data-idx'))] || '', '已复制开场白');
           return;
         }
         if (action === 'del-greeting-entry') {
@@ -2776,12 +2846,24 @@
           var dcc = getCurrentCard();
           if (!dcc) return;
           var cid = el.getAttribute('data-chat-id');
-          if (confirm('确定删除该条聊天记录？')) {
-            dcc.chats = (dcc.chats || []).filter(function (x) { return x.id !== cid; });
-            persistCard(dcc);
+          if (state.deleteChatArmedId !== cid) {
+            state.deleteChatArmedId = cid;
+            if (state.deleteChatTimer) clearTimeout(state.deleteChatTimer);
             renderDetailChats(dcc);
-            toast('已删除聊天记录');
+            toast('再次点击确认删除聊天记录');
+            state.deleteChatTimer = setTimeout(function () {
+              state.deleteChatArmedId = null;
+              var curCard = getCurrentCard();
+              if (curCard) renderDetailChats(curCard);
+            }, 3000);
+            return;
           }
+          state.deleteChatArmedId = null;
+          if (state.deleteChatTimer) clearTimeout(state.deleteChatTimer);
+          dcc.chats = (dcc.chats || []).filter(function (x) { return x.id !== cid; });
+          persistCard(dcc);
+          renderDetailChats(dcc);
+          toast('已删除聊天记录');
           return;
         }
         if (action === 'export-active-chat') {
@@ -2940,6 +3022,7 @@
       /* ===== Init ===== */
       applyTheme(safeGetLS(LS_THEME_KEY) || 'light');
       applyCardSize(safeGetLS(LS_SIZE_KEY) || 152);
+      renderHome();
       initDB().then(function () {
         renderHome();
       });
